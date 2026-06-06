@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compliance Validator - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 2.5em;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2::before {
+            font-size: 1.2em;
+        }
+
+        .rules-list {
+            list-style: none;
+        }
+
+        .rule-item {
+            padding: 15px;
+            margin-bottom: 12px;
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .rule-item:hover {
+            background: #f0f2ff;
+            transform: translateX(5px);
+        }
+
+        .rule-item h3 {
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+
+        .rule-item p {
+            color: #666;
+            font-size: 0.9em;
+            margin: 5px 0;
+        }
+
+        .severity {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .severity.critical {
+            background: #ff4757;
+            color: white;
+        }
+
+        .severity.high {
+            background: #ffa502;
+            color: white;
+        }
+
+        .severity.medium {
+            background: #ffd93d;
+            color: #333;
+        }
+
+        .severity.low {
+            background: #6bcf7f;
+            color: white;
+        }
+
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9ff;
+        }
+
+        .upload-area:hover {
+            background: #f0f2ff;
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragover {
+            background: #667eea;
+            color: white;
+            border-color: white;
+        }
+
+        .upload-area input[type="file"] {
+            display: none;
+        }
+
+        .upload-area p {
+            margin: 10px 0;
+            color: #666;
+        }
+
+        .upload-area.dragover p {
+            color: white;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.secondary {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .btn.secondary:hover {
+            background: #dee2e6;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .results-container h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .result-item {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-item.pass {
+            border-left-color: #6bcf7f;
+            background: #f0fff4;
+        }
+
+        .result-item.partial {
+            border-left-color: #ffa502;
+            background: #fff7f0;
+        }
+
+        .result-item.fail {
+            border-left-color: #ff4757;
+            background: #fff0f1;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .result-header h3 {
+            color: #333;
+            font-size: 1.2em;
+        }
+
+        .status-badge {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .status-badge.pass {
+            background: #6bcf7f;
+            color: white;
+        }
+
+        .status-badge.partial {
+            background: #ffa502;
+            color: white;
+        }
+
+        .status-badge.fail {
+            background: #ff4757;
+            color: white;
+        }
+
+        .confidence-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .confidence-text {
+            font-weight: bold;
+            color: #667eea;
+            margin-top: 5px;
+        }
+
+        .evidence-list {
+            margin-top: 15px;
+            padding-left: 20px;
+        }
+
+        .evidence-item {
+            margin: 10px 0;
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .summary-item .value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .summary-item .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-size: 1.1em;
+        }
+
+        .error {
+            background: #ffe0e0;
+            color: #c33;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ff4757;
+        }
+
+        .success {
+            background: #e0ffe0;
+            color: #0c3;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #6bcf7f;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+
+        .demo-buttons {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .demo-buttons button {
+            margin-right: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #666;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📋 Compliance Validator Dashboard</h1>
+            <p>AI-Powered Financial Document Compliance Validation System</p>
+        </div>
+
+        <!-- Rules and Upload Grid -->
+        <div class="grid">
+            <!-- Rules Card -->
+            <div class="card">
+                <h2>📑 Compliance Rules</h2>
+                <ul class="rules-list" id="rulesList">
+                    <li style="color: #999; padding: 20px; text-align: center;">Loading rules...</li>
+                </ul>
+            </div>
+
+            <!-- Document Upload Card -->
+            <div class="card">
+                <h2>📤 Upload Document</h2>
+                <div class="upload-area" id="uploadArea">
+                    <p style="font-size: 2em; margin-bottom: 10px;">📁</p>
+                    <p><strong>Drag and drop your document here</strong></p>
+                    <p>or click to select</p>
+                    <p style="font-size: 0.9em; color: #999; margin-top: 15px;">Supported: PDF, TXT</p>
+                    <input type="file" id="fileInput" accept=".pdf,.txt">
+                </div>
+
+                <div class="demo-buttons">
+                    <button class="btn" id="runDemoBtn">▶️ Run Sample Demo</button>
+                    <button class="btn secondary" id="validateBtn" disabled>✓ Validate Document</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Container -->
+        <div class="results-container">
+            <div id="loadingSection" class="loading">
+                <div class="spinner"></div>
+                <p>Processing your document...</p>
+            </div>
+
+            <div id="resultsSection" style="display: none;">
+                <h2>🎯 Validation Results</h2>
+
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="summary">Summary</button>
+                    <button class="tab-btn" data-tab="detailed">Detailed Results</button>
+                    <button class="tab-btn" data-tab="recommendations">Recommendations</button>
+                </div>
+
+                <!-- Summary Tab -->
+                <div id="summary" class="tab-content active">
+                    <div class="summary-grid" id="summaryGrid">
+                        <!-- Populated by JS -->
+                    </div>
+                    <div id="statusMessage"></div>
+                </div>
+
+                <!-- Detailed Tab -->
+                <div id="detailed" class="tab-content">
+                    <div id="detailedResults">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Recommendations Tab -->
+                <div id="recommendations" class="tab-content">
+                    <div id="recommendationsContent">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="noResultsSection" class="no-results">
+                <p>👆 Upload a document or run the demo to see results here</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        let currentResults = null;
+        let selectedFile = null;
+
+        // Load rules on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadRules();
+            setupUploadArea();
+            setupTabs();
+            setupButtons();
+        });
+
+        function setupUploadArea() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+
+            uploadArea.addEventListener('click', () => fileInput.click());
+
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    handleFileSelect(files[0]);
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileSelect(e.target.files[0]);
+                }
+            });
+        }
+
+        function handleFileSelect(file) {
+            selectedFile = file;
+            const uploadArea = document.getElementById('uploadArea');
+            uploadArea.innerHTML = `
+                <p style="font-size: 2em; margin-bottom: 10px;">✓</p>
+                <p><strong>File selected:</strong> ${file.name}</p>
+                <p style="font-size: 0.9em; color: #999;">${(file.size / 1024).toFixed(2)} KB</p>
+            `;
+            document.getElementById('validateBtn').disabled = false;
+        }
+
+        function setupButtons() {
+            document.getElementById('runDemoBtn').addEventListener('click', runDemo);
+            document.getElementById('validateBtn').addEventListener('click', validateDocument);
+        }
+
+        function setupTabs() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const tabName = e.target.dataset.tab;
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    e.target.classList.add('active');
+                    document.getElementById(tabName).classList.add('active');
+                });
+            });
+        }
+
+        async function loadRules() {
+            try {
+                const response = await fetch(`${API_BASE}/rules`);
+                const data = await response.json();
+                displayRules(data.rules);
+            } catch (error) {
+                console.error('Error loading rules:', error);
+                document.getElementById('rulesList').innerHTML = '<li class="error">Failed to load rules</li>';
+            }
+        }
+
+        function displayRules(rules) {
+            const rulesList = document.getElementById('rulesList');
+            rulesList.innerHTML = '';
+
+            rules.forEach(rule => {
+                const severityClass = rule.severity.toLowerCase();
+                const ruleEl = document.createElement('li');
+                ruleEl.className = 'rule-item';
+                ruleEl.innerHTML = `
+                    <h3>${rule.rule_name}</h3>
+                    <p>${rule.validation_criteria}</p>
+                    <div>
+                        <span class="severity ${severityClass}">${rule.severity}</span>
+                        <span style="color: #999; font-size: 0.9em;">Weight: ${rule.weight}</span>
+                    </div>
+                `;
+                rulesList.appendChild(ruleEl);
+            });
+        }
+
+        async function runDemo() {
+            showLoading(true);
+            try {
+                // Read sample document
+                const response = await fetch('data/samples/sample_document_1.txt');
+                const content = await response.text();
+
+                // Create form data
+                const formData = new FormData();
+                const blob = new Blob([content], { type: 'text/plain' });
+                formData.append('file', blob, 'sample_document.txt');
+
+                // Validate
+                const validateResponse = await fetch(`${API_BASE}/validate`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const results = await validateResponse.json();
+                displayResults(results);
+            } catch (error) {
+                console.error('Error running demo:', error);
+                showError('Failed to run demo. Make sure the API is running on localhost:8000');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function validateDocument() {
+            if (!selectedFile) return;
+
+            showLoading(true);
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+
+                const response = await fetch(`${API_BASE}/validate`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const results = await response.json();
+                displayResults(results);
+            } catch (error) {
+                console.error('Error validating document:', error);
+                showError('Failed to validate document. Make sure the API is running on localhost:8000');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displayResults(results) {
+            currentResults = results;
+            document.getElementById('noResultsSection').style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'block';
+
+            // Display summary
+            displaySummary(results);
+
+            // Display detailed results
+            displayDetailed(results);
+
+            // Display recommendations
+            displayRecommendations(results);
+        }
+
+        function displaySummary(results) {
+            const summaryGrid = document.getElementById('summaryGrid');
+            const validations = results.validation_results || [];
+            const passed = validations.filter(v => v.status === 'PASS').length;
+            const partial = validations.filter(v => v.status === 'PARTIAL').length;
+            const failed = validations.filter(v => v.status === 'FAIL').length;
+            const confidence = results.overall_confidence || 0;
+
+            summaryGrid.innerHTML = `
+                <div class="summary-item">
+                    <div class="value">${passed}</div>
+                    <div class="label">Passed</div>
+                </div>
+                <div class="summary-item">
+                    <div class="value">${partial}</div>
+                    <div class="label">Partial</div>
+                </div>
+                <div class="summary-item">
+                    <div class="value">${failed}</div>
+                    <div class="label">Failed</div>
+                </div>
+                <div class="summary-item">
+                    <div class="value">${confidence}%</div>
+                    <div class="label">Confidence</div>
+                </div>
+            `;
+
+            const statusMessage = document.getElementById('statusMessage');
+            const overallStatus = results.overall_status || 'UNKNOWN';
+            const statusColor = overallStatus === 'PASS' ? 'success' : overallStatus === 'PARTIAL' ? 'error' : 'error';
+            statusMessage.innerHTML = `
+                <div class="${statusColor}">
+                    <strong>Overall Status:</strong> ${overallStatus}
+                </div>
+            `;
+        }
+
+        function displayDetailed(results) {
+            const validations = results.validation_results || [];
+            const detailedResults = document.getElementById('detailedResults');
+
+            detailedResults.innerHTML = validations.map(validation => {
+                const statusClass = validation.status.toLowerCase();
+                const evidence = validation.evidence || [];
+
+                return `
+                    <div class="result-item ${statusClass}">
+                        <div class="result-header">
+                            <h3>${validation.rule_name}</h3>
+                            <span class="status-badge ${statusClass}">${validation.status}</span>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: ${validation.confidence}%"></div>
+                        </div>
+                        <div class="confidence-text">Confidence: ${validation.confidence}%</div>
+                        ${evidence.length > 0 ? `
+                            <div class="evidence-list">
+                                <strong>Evidence:</strong>
+                                ${evidence.map((e, i) => `
+                                    <div class="evidence-item">
+                                        ${i + 1}. "${e.quote.substring(0, 100)}..." 
+                                        <br><small>(Confidence: ${(e.confidence * 100).toFixed(0)}%)</small>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                        ${validation.missing_items && validation.missing_items.length > 0 ? `
+                            <div style="margin-top: 15px; color: #c33;">
+                                <strong>Missing Items:</strong> ${validation.missing_items.join(', ')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function displayRecommendations(results) {
+            const recommendations = results.recommendations || [];
+            const riskSummary = results.risk_summary || {};
+            const recommendationsContent = document.getElementById('recommendationsContent');
+
+            let html = `
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">Risk Assessment</h3>
+            `;
+
+            Object.entries(riskSummary).forEach(([level, count]) => {
+                const colors = {
+                    'CRITICAL': '#ff4757',
+                    'HIGH': '#ffa502',
+                    'MEDIUM': '#ffd93d',
+                    'LOW': '#6bcf7f'
+                };
+                html += `
+                    <div style="margin-bottom: 10px;">
+                        <span style="color: white; background: ${colors[level]}; padding: 5px 12px; border-radius: 4px;">
+                            ${level}: ${count}
+                        </span>
+                    </div>
+                `;
+            });
+
+            html += `</div><div><h3 style="color: #667eea; margin-bottom: 15px;">Recommendations</h3>`;
+
+            if (recommendations.length > 0) {
+                recommendations.forEach(rec => {
+                    html += `<div style="margin-bottom: 12px; padding: 12px; background: #f8f9ff; border-radius: 6px;">${rec}</div>`;
+                });
+            } else {
+                html += '<p style="color: #999;">No recommendations at this time.</p>';
+            }
+
+            html += `</div>`;
+            recommendationsContent.innerHTML = html;
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingSection').style.display = show ? 'block' : 'none';
+        }
+
+        function showError(message) {
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.style.display = 'block';
+            resultsSection.innerHTML = `<div class="error"><strong>Error:</strong> ${message}</div>`;
+        }
+    </script>
+</body>
+</html>
